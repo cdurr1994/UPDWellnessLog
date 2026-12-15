@@ -1,5 +1,5 @@
 // Bump cache for every release. Never intercept API requests or store login HTML.
-const version = "upd-shell-1.1.0",
+const version = "upd-shell-1.2.0",
   files = [
     "offline.html",
     "pt.html",

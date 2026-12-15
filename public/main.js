@@ -32,7 +32,46 @@ const $ = (q) => document.querySelector(q),
     );
 const key = "upd-log-v1",
   id = () => crypto.randomUUID(),
-  fresh = () => ({ unit: "lb", goal: 3, logs: [], plans: [], draft: null });
+  fresh = () => ({
+    unit: "lb",
+    goal: 3,
+    logs: [],
+    plans: [],
+    draft: null,
+    gymSetups: [],
+    activeGym: "",
+  });
+const gymIdPattern = /^[a-f0-9-]{36}$/;
+const shortName = (value) =>
+  typeof value === "string" && value.trim().length > 0 && value.length <= 60;
+function validGymSetups(data) {
+  const { gymSetups = [], activeGym = "" } = data;
+  return (
+    Array.isArray(gymSetups) &&
+    gymSetups.every(
+      (setup) =>
+        setup &&
+        typeof setup.id === "string" &&
+        gymIdPattern.test(setup.id) &&
+        shortName(setup.name) &&
+        Array.isArray(setup.equipment) &&
+        setup.equipment.every(
+          (type) => typeof type === "string" && machine(type),
+        ) &&
+        Array.isArray(setup.custom) &&
+        setup.custom.every(
+          (item) =>
+            item &&
+            shortName(item.name) &&
+            typeof item.type === "string" &&
+            item.type !== "body" &&
+            machine(item.type),
+        ),
+    ) &&
+    new Set(gymSetups.map((setup) => setup.id)).size === gymSetups.length &&
+    (activeGym === "" || gymSetups.some((setup) => setup.id === activeGym))
+  );
+}
 let state = fresh(),
   storage = true,
   damaged = false;
@@ -76,7 +115,8 @@ function valid(s) {
     ) &&
     Array.isArray(s.plans) &&
     s.plans.every(base) &&
-    (!s.draft || log(s.draft))
+    (!s.draft || log(s.draft)) &&
+    validGymSetups(s)
   );
 }
 try {
@@ -85,7 +125,7 @@ try {
     try {
       let v = JSON.parse(raw);
       if (!valid(v)) throw Error();
-      state = v;
+      state = { ...fresh(), ...v };
     } catch {
       damaged = true;
     }
@@ -153,8 +193,26 @@ const destinations = {
   progress: "profile",
   usage: "profile",
 };
+const activeGym = () =>
+  state.gymSetups.find((setup) => setup.id === state.activeGym);
+const gymTypes = (setup) => [
+  ...new Set([
+    "body",
+    ...setup.equipment,
+    ...setup.custom.map((item) => item.type),
+  ]),
+];
+const visibleEquipment = () => (activeGym() ? gymTypes(activeGym()) : null);
+function equipmentLabel(type) {
+  const names = activeGym()
+    ?.custom.filter((item) => item.type === type)
+    .map((item) => item.name);
+  return names?.length
+    ? machine(type).name + " · " + names.join(", ")
+    : machine(type).name;
+}
 let page = "home",
-  chosen = [],
+  chosen = visibleEquipment() ?? [],
   filter = "All",
   term = "",
   focus = "Full body",
@@ -352,6 +410,14 @@ function train() {
       "Equipment guide",
       "Identify machines by illustration and function",
     ) +
+    destination(
+      "gymSetups",
+      "SlidersHorizontal",
+      "My gym setups",
+      activeGym()
+        ? "Using " + E(activeGym().name)
+        : "Save equipment for home or another gym",
+    ) +
     "</section>" +
     head("Saved routines") +
     (state.plans.length
@@ -411,6 +477,184 @@ function profile() {
     "</section>"
   );
 }
+const equipmentOptions = (types = null) =>
+  machines
+    .filter((m) => !types || types.includes(m.id))
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+function gymControl(inPicker = false) {
+  return (
+    '<div class="gym-control"><label>Gym setup<select class="gym-select">' +
+    options(
+      [
+        ["", "All equipment"],
+        ...state.gymSetups.map((setup) => [setup.id, setup.name]),
+      ],
+      state.activeGym,
+    ) +
+    "</select></label>" +
+    B(
+      "gymSetups" + (inPicker ? ":pick" : ""),
+      state.gymSetups.length ? "Manage setups" : "Create a setup",
+      "SlidersHorizontal",
+    ) +
+    "</div>"
+  );
+}
+
+function applyGymFilters() {
+  const types = visibleEquipment();
+  chosen = types ?? [];
+  preview = [];
+  for (const filters of [browsing, pickerFilters]) {
+    if (types && !types.includes(filters.equipment)) filters.equipment = "";
+    filters.limit = 30;
+  }
+}
+
+function setActiveGym(gym) {
+  state.activeGym = gym;
+  applyGymFilters();
+  save();
+}
+
+let returnToPicker = false;
+function finishGymDialog() {
+  close();
+  render();
+  if (returnToPicker && state.draft) openExercisePicker();
+}
+
+function gymManager() {
+  modal(
+    "My gym setups",
+    "<p>Save an equipment list for each place you train. The active setup applies to the builder and exercise filters on this device.</p>" +
+      B("gymEdit", "New gym setup", "Plus", "primary wide") +
+      state.gymSetups
+        .map(
+          (setup) =>
+            '<div class="entry gym-row"><div class="grow"><b>' +
+            E(setup.name) +
+            "</b><small>" +
+            qty(gymTypes(setup).length, "equipment type") +
+            "</small></div>" +
+            B(
+              "gymUse:" + setup.id,
+              state.activeGym === setup.id ? "Active" : "Use setup",
+              state.activeGym === setup.id ? "Check" : "",
+              "btn",
+              state.activeGym === setup.id ? "disabled" : "",
+            ) +
+            only("gymEdit:" + setup.id, "Pencil", "Edit " + setup.name) +
+            "</div>",
+        )
+        .join("") +
+      (state.activeGym
+        ? B("gymUse", "Use all equipment", "LayoutGrid", "link wide")
+        : "") +
+      B("gymDone", "Done", "", "btn wide"),
+  );
+}
+
+function customEquipmentRow(item = { name: "", type: "" }) {
+  return (
+    '<div class="gym-custom-row"><label>Equipment name<input class="custom-name" required maxlength="60" value="' +
+    E(item.name) +
+    '" placeholder="e.g. Garage cable tower"></label>' +
+    '<label>Equipment type<select required class="custom-type">' +
+    options(
+      [
+        ["", "Choose a type"],
+        ...equipmentOptions()
+          .filter((m) => m.id !== "body")
+          .map((m) => [m.id, m.name]),
+      ],
+      item.type,
+    ) +
+    "</select></label>" +
+    only("removeCustomGear", "X", "Remove named equipment") +
+    "</div>"
+  );
+}
+
+function gymEditor(setupId) {
+  const setup = state.gymSetups.find((entry) => entry.id === setupId);
+  modal(
+    setup ? "Edit gym setup" : "New gym setup",
+    '<form id="gym-form"><label>Setup name<input id="gym-name" required maxlength="60" value="' +
+      E(setup?.name) +
+      '" placeholder="e.g. Home gym"></label>' +
+      '<fieldset class="gym-equipment"><legend>Equipment you have</legend><p>Bodyweight exercises are included in every setup.</p>' +
+      '<div class="gym-checklist">' +
+      equipmentOptions()
+        .filter((m) => m.id !== "body")
+        .map(
+          (m) =>
+            '<label><input class="gym-check" type="checkbox" value="' +
+            m.id +
+            '"' +
+            (setup?.equipment.includes(m.id) ? " checked" : "") +
+            "><span>" +
+            E(m.name) +
+            "</span></label>",
+        )
+        .join("") +
+      "</div></fieldset>" +
+      "<h3>Named equipment</h3><p>Give a machine a name and choose its closest equipment type. It will use that type’s exercises and existing exercise history.</p>" +
+      '<div id="gym-custom">' +
+      (setup?.custom ?? []).map(customEquipmentRow).join("") +
+      "</div>" +
+      B("addCustomGear", "Add named equipment", "Plus") +
+      '<p id="gym-error" role="alert"></p><div class="tools">' +
+      B("gymBack", "Cancel", "", "btn") +
+      '<button type="submit" class="primary">' +
+      I("Check") +
+      "Save setup</button>" +
+      "</div></form>" +
+      (setup
+        ? B("gymDelete:" + setup.id, "Delete setup", "Trash2", "link")
+        : ""),
+  );
+  $("#gym-form").onsubmit = (event) => {
+    event.preventDefault();
+    const name = $("#gym-name").value.trim();
+    const custom = [
+      ...$("#gym-custom").querySelectorAll(".gym-custom-row"),
+    ].map((row) => ({
+      name: row.querySelector(".custom-name").value.trim(),
+      type: row.querySelector(".custom-type").value,
+    }));
+    if (
+      !shortName(name) ||
+      custom.some((item) => !shortName(item.name) || !item.type)
+    ) {
+      $("#gym-error").textContent =
+        "Enter a setup name and complete each named equipment row.";
+      return;
+    }
+    if (
+      state.gymSetups.some(
+        (entry) =>
+          entry.id !== setupId &&
+          entry.name.toLowerCase() === name.toLowerCase(),
+      )
+    ) {
+      $("#gym-error").textContent = "Choose a different name for this setup.";
+      return;
+    }
+    const equipment = [
+      ...$("#gym-form").querySelectorAll(".gym-check:checked"),
+    ].map((input) => input.value);
+    const entry = { id: setupId || id(), name, equipment, custom };
+    if (setup) Object.assign(setup, entry);
+    else state.gymSetups.push(entry);
+    setActiveGym(entry.id);
+    finishGymDialog();
+    toast("Gym setup saved");
+  };
+}
+
 function tile(m, select) {
   const on = chosen.includes(m.id);
   return (
@@ -424,7 +668,7 @@ function tile(m, select) {
     ">" +
     gear(m.id) +
     "<strong>" +
-    E(m.name) +
+    E(equipmentLabel(m.id)) +
     "</strong><small>" +
     E(m.action) +
     "</small>" +
@@ -436,10 +680,17 @@ function tile(m, select) {
 }
 function matches() {
   const t = term.toLowerCase().trim();
+  const available = visibleEquipment();
   return machines.filter(
     (m) =>
+      (!available || available.includes(m.id)) &&
       (filter === "All" || m.items.some((x) => x.group === filter)) &&
-      [m.name, m.action, m.look, ...m.items.map((x) => x.name + " " + x.how)]
+      [
+        equipmentLabel(m.id),
+        m.action,
+        m.look,
+        ...m.items.map((x) => x.name + " " + x.how),
+      ]
         .join(" ")
         .toLowerCase()
         .includes(t),
@@ -476,6 +727,7 @@ function picker() {
         ) +
         "</select></label></div>"
       : "") +
+    gymControl() +
     '<div class="filter"><label class="search">' +
     I("Search") +
     '<input id="term" type="search" aria-label="Search equipment" placeholder="Try “pull down” or “bench”" value="' +
@@ -691,12 +943,15 @@ function catalogPage() {
   );
 }
 function catalogControls(filters, scope) {
-  const list = findExercises(filters);
+  const availableEquipment = visibleEquipment();
+  const list = findExercises({ ...filters, availableEquipment });
   const field = ' id="' + scope;
   return (
     '<section class="catalog" data-scope="' +
     scope +
-    '"><div class="catalog-tools"><label class="search">' +
+    '"><div class="catalog-tools">' +
+    gymControl(scope === "pick") +
+    '<label class="search">' +
     I("Search") +
     "<input" +
     field +
@@ -708,11 +963,11 @@ function catalogControls(filters, scope) {
     'Gear" class="catalog-gear">' +
     options(
       [
-        ["", "All equipment"],
-        ...machines
-          .slice()
-          .sort((a, b) => a.name.localeCompare(b.name))
-          .map((m) => [m.id, m.name]),
+        ["", availableEquipment ? "All in this setup" : "All equipment"],
+        ...equipmentOptions(availableEquipment).map((m) => [
+          m.id,
+          equipmentLabel(m.id),
+        ]),
       ],
       filters.equipment,
     ) +
@@ -780,7 +1035,7 @@ function exerciseResults(list, limit, scope) {
               "</b><small>" +
               E(x.muscle) +
               " · " +
-              E(machine(x.id).name) +
+              E(equipmentLabel(x.id)) +
               "</small></span>",
             "",
             "link grow",
@@ -802,7 +1057,10 @@ function updateCatalog(el, reset = true) {
   const filters = el.dataset.scope === "pick" ? pickerFilters : browsing;
   if (reset) filters.limit = 30;
   el.querySelector(".muscle-summary").innerHTML = muscleLabel(filters);
-  const list = findExercises(filters);
+  const list = findExercises({
+    ...filters,
+    availableEquipment: visibleEquipment(),
+  });
   el.querySelector(".result-count").textContent = qty(list.length, "result");
   el.querySelector(".catalog-results").innerHTML = exerciseResults(
     list,
@@ -817,6 +1075,9 @@ function chooser() {
     muscles: [],
     limit: 30,
   });
+  openExercisePicker();
+}
+function openExercisePicker() {
   modal("Add exercise", catalogControls(pickerFilters, "pick"));
 }
 const desc = (m, v) =>
@@ -1477,11 +1738,11 @@ function settings() {
         ],
         document.documentElement.dataset.theme,
       ) +
-      "</select></label><h3>Install on your phone</h3><p>On iPhone, open in Safari and choose Share → Add to Home Screen. On Android, open the browser menu and choose Install app or Add to Home screen. Open it online once before using it offline.</p><h3>Local workout data</h3><p>Logs and routines stay in this browser. Clearing site data, using another browser or changing phones can lose them. Keep your backup private. PT tests have separate backups in the PT log.</p>" +
+      "</select></label><h3>Install on your phone</h3><p>On iPhone, open in Safari and choose Share → Add to Home Screen. On Android, open the browser menu and choose Install app or Add to Home screen. Open it online once before using it offline.</p><h3>Local workout data</h3><p>Logs, routines and gym setups stay in this browser. Clearing site data, using another browser or changing phones can lose them. Keep your backup private. PT tests have separate backups in the PT log.</p>" +
       B("backup", "Save workout backup", "Download", "btn wide") +
       '<label>Restore workout backup<input type="file" id="restore" accept=".json,application/json"></label><p id="issue" role="alert"></p>' +
       B("erase", "Clear workouts & routines", "Trash2", "link") +
-      "<h3>About</h3><p>UPD Wellness Log 1.1 · Independent pilot. No automatic health imports. Participation reporting is optional. Use a personal device and protect it with a passcode.</p>" +
+      "<h3>About</h3><p>UPD Wellness Log 1.2 · Independent pilot. No automatic health imports. Participation reporting is optional. Use a personal device and protect it with a passcode.</p>" +
       B("usage", "Participation settings", "Users", "link") +
       '<p id="offline"></p>' +
       B("check", "Check for updates", "RefreshCw", "btn"),
@@ -1547,6 +1808,16 @@ document.addEventListener("input", (ev) => {
 document.addEventListener("change", async (ev) => {
   const target = ev.target;
   const { id, value, files } = target;
+  if (target.matches(".gym-select")) {
+    setActiveGym(value);
+    if (target.closest("dialog")) {
+      openExercisePicker();
+      $("dialog .gym-select").focus();
+    } else {
+      render();
+      $("main .gym-select")?.focus();
+    }
+  }
   if (target.matches(".catalog-gear,.muscle-check")) {
     const catalog = target.closest(".catalog");
     const filters = catalog.dataset.scope === "pick" ? pickerFilters : browsing;
@@ -1583,10 +1854,11 @@ document.addEventListener("change", async (ev) => {
       confirmIt(
         "Restore workouts?",
         qty(s.logs.length, "workout") +
-          " will replace the current workout log, plans and preferences.",
+          " will replace the current workout log, plans, gym setups and preferences.",
         "Restore",
         () => {
-          state = s;
+          state = { ...fresh(), ...s };
+          applyGymFilters();
           damaged = false;
           page = "home";
         },
@@ -1605,7 +1877,54 @@ document.addEventListener("click", (ev) => {
     l = state.logs.find((x) => x.id === k);
   if (tabs.some((t) => t[0] === action)) return go(action);
   switch (action) {
+    case "gymSetups":
+      returnToPicker = k === "pick";
+      if (state.gymSetups.length) gymManager();
+      else gymEditor();
+      break;
+    case "gymEdit":
+      gymEditor(k);
+      break;
+    case "gymBack":
+      if (state.gymSetups.length) gymManager();
+      else finishGymDialog();
+      break;
+    case "gymDone":
+      finishGymDialog();
+      break;
+    case "gymUse":
+      setActiveGym(k || "");
+      finishGymDialog();
+      break;
+    case "gymDelete": {
+      const setup = state.gymSetups.find((entry) => entry.id === k);
+      modal(
+        "Delete gym setup?",
+        "<p>Remove " +
+          E(setup.name) +
+          ' from your saved setups? Your workouts and progress are kept.</p><div class="tools">' +
+          B("gymBack", "Cancel") +
+          B("gymRemove:" + k, "Delete setup", "Trash2", "primary") +
+          "</div>",
+      );
+      break;
+    }
+    case "gymRemove":
+      state.gymSetups = state.gymSetups.filter((setup) => setup.id !== k);
+      if (state.activeGym === k) setActiveGym("");
+      else save();
+      finishGymDialog();
+      break;
+    case "addCustomGear":
+      $("#gym-custom").insertAdjacentHTML("beforeend", customEquipmentRow());
+      $("#gym-custom").lastElementChild.querySelector("input").focus();
+      break;
+    case "removeCustomGear":
+      el.closest(".gym-custom-row").remove();
+      break;
     case "catalogGear":
+      if (visibleEquipment() && !visibleEquipment().includes(k))
+        setActiveGym("");
       Object.assign(browsing, {
         query: "",
         equipment: k,
@@ -1745,6 +2064,8 @@ document.addEventListener("click", (ev) => {
       $("#selected").textContent = chosen.length + " selected";
       break;
     case "choose":
+      if (visibleEquipment() && !visibleEquipment().includes(k))
+        setActiveGym("");
       if (!chosen.includes(k)) chosen.push(k);
       go("builder");
       break;
@@ -1914,7 +2235,12 @@ document.addEventListener("click", (ev) => {
         "Removes workouts, drafts and routines on this browser. PT results and participation settings are separate.",
         "Clear log",
         () => {
-          state = fresh();
+          state = {
+            ...fresh(),
+            gymSetups: state.gymSetups,
+            activeGym: state.activeGym,
+          };
+          applyGymFilters();
           page = "home";
           damaged = false;
         },

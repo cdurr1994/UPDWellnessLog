@@ -750,12 +750,14 @@ const searchIndex = new Map(
 export function findExercises({
   query = "",
   equipment = "",
+  availableEquipment = null,
   muscles = [],
 } = {}) {
   const words = searchWords(query).split(" ").filter(Boolean);
   return alphabetic.filter(
     (x) =>
       (!equipment || x.id === equipment) &&
+      (!availableEquipment || availableEquipment.includes(x.id)) &&
       (!muscles.length || muscles.includes(x.muscle)) &&
       words.every((word) => searchIndex.get(x.key).includes(word)),
   );

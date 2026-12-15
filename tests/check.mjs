@@ -55,6 +55,22 @@ assert(
   curls.length > 4 &&
     curls.every((x) => x.id === "dumbbell" && x.muscle === "Biceps"),
 );
+// A gym setup limits an existing exercise filter by equipment, including an empty list.
+const homeGym = findExercises({
+  availableEquipment: ["body", "dumbbell"],
+  muscles: ["Biceps"],
+});
+assert(
+  homeGym.length > 0 &&
+    homeGym.every(
+      (x) => ["body", "dumbbell"].includes(x.id) && x.muscle === "Biceps",
+    ),
+);
+assert.equal(
+  findExercises({ availableEquipment: ["body"], equipment: "dumbbell" }).length,
+  0,
+);
+assert.equal(findExercises({ availableEquipment: [] }).length, 0);
 assert.equal(move("curl").mode, "pair");
 assert.equal(move("walk").mode, "cardio");
 assert(
