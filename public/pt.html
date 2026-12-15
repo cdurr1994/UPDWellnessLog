@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4f1023">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>PT results · UPD Wellness Log</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f8f6;color:#13263c;font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}header{background:#4f1023;color:white}.wrap{max-width:1040px;margin:auto;padding:0 24px}.row,nav,.brand,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.row,nav{justify-content:space-between}nav{min-height:68px}.brand{font-size:21px;font-weight:800;letter-spacing:-.5px}.tools{gap:8px}button,input,select{color:inherit;font:inherit;border:1px solid #cbd5df;border-radius:10px;background:white;min-height:44px;padding:9px 14px;max-width:100%}button,select{cursor:pointer}button{font-size:14px;font-weight:650}button:hover{filter:brightness(.96)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #26a79b;outline-offset:2px}header button{color:white;border:1px solid #526376;background:transparent}.main{background:#68162c;color:white;border-color:#68162c}.quiet{background:transparent;border:0;color:#68162c;padding:8px}.warn{color:#a33d25}.label,small,label{display:block;font-size:14px;font-weight:550;color:#52667b}label input,label select{display:block;width:100%;margin-top:5px;font-size:16px;color:#13263c;font-weight:450}h1,h2,p{margin:0}h1{font-size:clamp(29px,4vw,40px);letter-spacing:-1.4px;line-height:1.15}h2{font-size:21px;letter-spacing:-.5px}.title{margin:32px 0 18px}.tag{display:inline-block;background:#fcf0cf;color:#765000;padding:5px 10px;border-radius:7px;font-size:14px;font-weight:650}.controls{margin:16px 0}.controls select{max-width:min(100%,320px);font-size:15px;font-weight:600}select{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='m2 2 5 5 5-5' fill='none' stroke='%23455770' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:34px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,216px),1fr));gap:12px}.panel,.card{background:white;border:1px solid #d8e1eb;border-radius:16px;padding:22px;box-shadow:0 2px 4px #2b192005}.card{text-align:left;min-width:0;overflow-wrap:anywhere;font-size:16px;position:relative}.card[aria-pressed=true]{border-color:#68162c;box-shadow:inset 0 0 0 1px #68162c;background:#fff7f8}.card[aria-pressed=true] .dot{background:#68162c;box-shadow:0 0 0 4px #f5dfe5}.dot{display:inline-block;width:9px;height:9px;border-radius:100%;background:#cfdae6;margin:0 10px 2px 2px}.num{font-size:34px;letter-spacing:-1.4px;line-height:1.3;margin:7px 0;font-weight:730}.dim{color:#536880;font-size:14px;font-weight:450}.good,.bad,.flat{font-size:14px;font-weight:650}.good{color:#007461}.bad{color:#a14516}.flat{color:#51637a}.panel{margin-top:16px;overflow-wrap:anywhere}.summary{display:flex;gap:12px 32px;margin:20px 0 8px;flex-wrap:wrap}.summary strong{font-size:19px}.summary>div{flex:1;min-width:110px}.chart{width:100%;min-height:165px;margin-top:10px}svg{display:block;overflow:visible}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;margin-top:10px;font-size:15px}th,td{padding:11px 12px;border-bottom:1px solid #e5ebf0}th{font-size:14px;color:#556980}td:first-child,th:first-child{text-align:left;padding-left:0}tr:last-child td{border-bottom:0}td:last-child{padding:0}th{max-width:200px;white-space:normal;min-width:90px}th:last-child{min-width:46px}.empty{padding:30px 0;text-align:center;color:#52667b}footer{padding:22px 0 40px;font-size:14px;color:#536880}dialog{border:0;border-radius:20px;padding:24px;width:min(94vw,500px);max-height:90dvh;color:inherit}dialog::backdrop{background:#11243b88}form{display:grid;gap:16px}fieldset{padding:14px;border-radius:12px;border:1px solid #ccd8e3;display:grid;gap:10px;min-width:0}legend{font-weight:650}.fields{display:grid;gap:12px}.x{border:0;font-size:24px;padding:0 10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}label{min-width:0;overflow-wrap:anywhere}.grid>label{min-width:0}#error{color:#ad301d;font-size:14px}#error:empty{display:none}#notice{margin-top:12px;color:#845115}.center{display:flex;align-items:center;gap:6px}.chartfoot{font-size:14px;color:#546a83;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:650px){.wrap{padding:0 14px}.panel,.card{padding:15px}.title{margin:22px 0 14px}.cards{grid-template-columns:1fr;gap:8px}.card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px}.card .num{grid-area:1/2/3/3;font-size:26px;max-width:36vw;margin:0}.summary{gap:12px}.summary>div{min-width:80px}.summary strong{font-size:17px}.tools{max-width:100%}.controls{gap:8px}.controls select{max-width:100%}dialog{padding:17px}.title button{padding:10px}.summary small{font-size:13px}nav{min-height:62px;padding:8px 0}.brand{font-size:17px}.brand svg{display:none}.tools{gap:5px}.tools button{padding:7px 9px}.chartfoot{font-size:13px}.card .dim{display:none}}
+</style>
+<header><nav class="wrap"><div class="brand"><svg width="33" height="30" viewBox="0 0 33 30" aria-hidden="true"><path d="M2 23h6L18 6h-6z M12 23h6L28 6h-6z M22 23h7v-9z" fill="#ffca96"/></svg>PT Log</div><div class="tools"><a style="color:white;font-size:14px" href="./">Wellness Log</a><button id="new">New test</button><button id="data">My data</button></div></nav></header>
+<main class="wrap">
+<div class="row title"><h1>PT progress</h1><button class="main" id="add">＋ Log attempt</button></div>
+<div class="row controls"><div class="tools"><select aria-label="Test" id="tests"></select><span id="sample" class="tag">Sample data</span></div>
+<select aria-label="Attempt type" id="filter"><option value="">All attempts</option><option>Practice</option><option>Test day</option></select></div>
+<div id="notice" role="status"></div>
+<div id="cards" class="cards"></div>
+<div class="panel">
+<div class="row"><div><h2 id="event"></h2><p class="dim" id="hint"></p></div><button id="goal">Set goal</button></div>
+<div class="summary" id="summary"></div><div id="chart" class="chart"></div><div class="chartfoot" id="chartfoot"></div>
+</div>
+<section class="panel"><div class="row"><h2>Attempt history</h2><span id="count" class="dim"></span></div><div id="history" class="scroll"></div></section>
+<footer id="foot"></footer>
+</main>
+<dialog id="dialog"><form id="form"><div class="row"><h2 id="heading"></h2><button class="x" type="button" id="close" aria-label="Close">×</button></div><div class="fields" id="body"></div><p id="error" role="alert"></p><div class="row" id="actions"></div></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const key='pt-log-v1', kinds={fast:'Time · lower is better',hold:'Time · higher is better',rep:'Reps · higher is better',high:'Number · higher is better',low:'Number · lower is better'};
+const sample={name:'Sample PT test',events:[{name:'1.5-mile run',kind:'fast',goal:750},{name:'Push-ups · 1 min',kind:'rep',goal:45},{name:'Plank hold',kind:'hold',goal:120}],rows:[
+['2026-06-06','Practice',885,27,68],['2026-07-10','Test day',850,30,75],['2026-08-08','Practice',804,35,84],['2026-09-11','Practice',821,34,89],['2026-10-16','Practice',784,38,101],['2026-11-13','Test day',765,41,111],['2026-12-04','Practice',778,43,111]].map(([date,type,...values])=>({date,type,values}))};
+let tests=[sample],active=0,sel=0,saving=true,blocked=false;
+const test=()=>tests[active],eventNow=()=>test().events[sel],timed=e=>['fast','hold'].includes(e.kind),lower=e=>['fast','low'].includes(e.kind);
+const fmt=(e,n)=>n==null?'—':timed(e)?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):String(n);
+const date=(s,year=true)=>new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',...(year?{year:'numeric'}:{})});
+const delta=(e,a,b)=>Number(((a-b)*(lower(e)?-1:1)).toFixed(3));
+function change(e,a,b,tail=''){
+ if(b==null)return '<span class="flat">First result</span>';
+ let d=delta(e,a,b),n=Math.abs(d),word=timed(e)?(lower(e)?(d>0?'faster':'slower'):(d>0?'longer':'shorter')):(d>0?'more':'fewer');
+ return '<span class="'+(d>0?'good':d<0?'bad':'flat')+'">'+(d?(timed(e)?(n<60?n+' sec':fmt(e,n)):n)+' '+word:'No change')+tail+'</span>';
+}
+function blank(t){return {name:t.name,events:t.events.map(({name,kind})=>({name,kind,goal:null})),rows:[]}}
+function valid(t){
+ if(!t||typeof t.name!=='string'||!t.name.trim()||!Array.isArray(t.events)||t.events.length<1||t.events.length>8||!Array.isArray(t.rows))return false;
+ let ok=(v,e)=>v===null||Number.isFinite(v)&&v>=0&&v<1e7&&(timed(e)?Number.isInteger(v)&&v>0:e.kind!=='rep'||Number.isInteger(v));
+ return t.events.every(e=>e&&typeof e.name==='string'&&Object.hasOwn(kinds,e.kind)&&ok(e.goal,e))&&t.rows.every(r=>r&&typeof r.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&new Date(r.date+'T12:00Z').toISOString().slice(0,10)===r.date&&['Practice','Test day'].includes(r.type)&&Array.isArray(r.values)&&r.values.length===t.events.length&&r.values.some(v=>v!==null)&&r.values.every((v,i)=>ok(v,t.events[i])));
+}
+try{const raw=localStorage.getItem(key);if(raw){const saved=JSON.parse(raw);if(!Array.isArray(saved)||!saved.every(valid))throw Error();tests.push(...saved);active=tests.length-1}localStorage.setItem(key+'.check','1');localStorage.removeItem(key+'.check')}catch{saving=false;blocked=true}
+function save(){if(!blocked)try{localStorage.setItem(key,JSON.stringify(tests.slice(1)));saving=true}catch{saving=false}render()}
+const sorted=()=>test().rows.filter(r=>!$('filter').value||r.type===$('filter').value).sort((a,b)=>a.date.localeCompare(b.date));
+function render(){
+ let t=test(),rows=sorted(),e=eventNow();
+ $('tests').innerHTML=tests.map((v,i)=>'<option value="'+i+'">'+esc(v.name)+'</option>').join('');$('tests').value=active;
+ $('sample').style.display=active?'none':'inline-block';
+ $('notice').textContent=saving?'':'Storage unavailable. Changes last only until this page closes. Export your test before leaving.';
+ $('foot').textContent=(active?'This file uses browser storage. Clearing browser data or moving the file may lose results. Export a backup in My data.':'Sample events and targets are illustrative. Sample edits reset on reload. Choose New test for your own log.')+' No results are sent to a department or server.';
+ $('cards').innerHTML=t.events.map((ev,i)=>{
+ let vals=rows.map(r=>r.values[i]).filter(n=>n!=null);
+ return '<button class="card" aria-pressed="'+(sel===i)+'"><span><i class="dot"></i>'+esc(ev.name)+'</span><div class="num">'+fmt(ev,vals.at(-1))+'</div><span>'+(vals.length>1?change(ev,vals.at(-1),vals[0],' since first'):vals.length?'First result':'No results')+'</span></button>'}).join('');
+ [...$('cards').children].forEach((b,i)=>b.onclick=()=>{sel=i;render();$('cards').children[i].focus({preventScroll:true})});
+ let pts=rows.filter(r=>r.values[sel]!=null).map(r=>({date:r.date,v:r.values[sel]})),vs=pts.map(p=>p.v),a=vs.at(-1),best=vs.length?(lower(e)?Math.min(...vs):Math.max(...vs)):null;
+ $('event').textContent=e.name;$('hint').textContent=(lower(e)?'Lower is better':'Higher is better')+(timed(e)?' · minutes and seconds':'')+(pts.length?' · Latest '+date(pts.at(-1).date):'');
+ $('goal').textContent=e.goal==null?'Set goal':'Edit goal';
+ let gap=e.goal!=null&&a!=null?delta(e,e.goal,a):null;
+ $('summary').innerHTML=[['First',fmt(e,vs[0])],['Latest',fmt(e,a)],['Best',fmt(e,best)],['Goal',fmt(e,e.goal)],['vs. previous',vs.length>1?change(e,a,vs.at(-2)):'—']].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
+ plot();$('chartfoot').innerHTML='<span>Better results appear higher.</span>'+(gap===null?'':gap<=0?'<span class="good">Goal reached</span>':'<span class="flat">'+(timed(e)?fmt(e,gap):gap)+(e.kind==='rep'?' reps':'')+' to goal</span>');
+ $('count').textContent=rows.length+' attempt'+(rows.length===1?'':'s');
+ $('history').innerHTML=rows.length?'<table><thead><tr><th>Date</th>'+t.events.map(e=>'<th>'+esc(e.name)+'</th>').join('')+'<th></th></tr></thead><tbody>'+[...rows].reverse().map(r=>'<tr><td>'+date(r.date)+'<small>'+r.type+'</small></td>'+r.values.map((n,i)=>'<td>'+(i===sel?'<b>'+fmt(t.events[i],n)+'</b>':fmt(t.events[i],n))+'</td>').join('')+'<td><button class="quiet" data-i="'+t.rows.indexOf(r)+'">Edit</button></td></tr>').join('')+'</tbody></table>':'<div class="empty">No matching attempts. Log a result or change the filter.</div>';
+ $('history').querySelectorAll('button').forEach(b=>b.onclick=()=>attempt(+b.dataset.i));
+}
+function plot(){
+ const e=eventNow(),pts=sorted().filter(r=>r.values[sel]!=null).map(r=>({v:r.values[sel],date:r.date,t:Date.parse(r.date)})),el=$('chart');
+ if(!pts.length){el.innerHTML='<div class="empty">Log this event to start your progress chart.</div>';return}
+ const w=Math.max(210,el.clientWidth),h=206,left=54,right=w-26,end=164,values=pts.map(p=>p.v);
+ if(e.goal!=null)values.push(e.goal);
+ let lo=Math.min(...values),hi=Math.max(...values),unit=timed(e)?5:e.kind==='rep'?1:.01;
+ let step=Math.ceil(Math.max(1,(hi-lo)/(4*unit)))*unit;
+ lo=Math.max(0,Math.floor((lo+hi-4*step)/2/unit)*unit);if(lo+4*step<hi)lo=hi-4*step;
+ const y=v=>16+(end-16)*(lower(e)?(v-lo)/(4*step):1-(v-lo)/(4*step));
+ const span=pts.at(-1).t-pts[0].t;
+ const x=i=>left+(right-left)*(span?(pts[i].t-pts[0].t)/span:pts.length===1?.5:i/(pts.length-1));
+ let s='<svg width="100%" height="'+h+'" role="img" aria-label="Results by date. Values are in the attempt history below." font-size="12" fill="#52667b">';
+ for(let j=0;j<=4;j++){let v=Number((lo+step*j).toFixed(3)),cy=y(v);s+='<path d="M'+left+' '+cy+'H'+right+'" stroke="#d8e2ed"/><text x="'+(left-10)+'" y="'+(cy+4)+'" text-anchor="end">'+fmt(e,v)+'</text>'}
+ if(e.goal!=null)s+='<path d="M'+left+' '+y(e.goal)+'H'+right+'" stroke="#008570" stroke-width="2" stroke-dasharray="5 5"><title>Goal '+fmt(e,e.goal)+'</title></path>';
+ s+='<polyline fill="none" stroke="#68162c" stroke-linejoin="round" stroke-width="3" points="'+pts.map((p,i)=>x(i)+','+y(p.v)).join(' ')+'"/>';
+ let last=-100;
+ pts.forEach((p,i)=>{s+='<circle cx="'+x(i)+'" cy="'+y(p.v)+'" r="'+(i===pts.length-1?6:4.5)+'" stroke="white" stroke-width="2" fill="#68162c"><title>'+date(p.date)+' · '+fmt(e,p.v)+'</title></circle>';
+ if(i===pts.length-1||(x(i)>last+65&&x(i)<right-65)){s+='<text x="'+x(i)+'" y="193" text-anchor="middle">'+date(p.date,false)+'</text>';last=x(i)}});
+ el.innerHTML=s+'</svg>'+(e.goal!=null?'<div class="center dim"><svg width="24" height="4"><path d="M1 2H23" stroke="#008570" stroke-width="2" stroke-dasharray="5 4"/></svg>Personal goal</div>':'');
+}
+function modal(title,html,action,submit,other=''){
+ $('heading').textContent=title;$('body').innerHTML=html;$('actions').innerHTML=other+(action?'<button type="submit" style="margin-left:auto" class="main">'+action+'</button>':'');$('error').textContent='';
+ $('form').onsubmit=ev=>{ev.preventDefault();try{if(submit&&submit()!==false)$('dialog').close()}catch(err){$('error').textContent=err.message}};
+ if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0;
+}
+$('close').onclick=()=>$('dialog').close();
+const field=(e,id,n)=>'<label>'+esc(e.name)+(timed(e)?' (m:ss)':e.kind==='rep'?' (reps)':'')+'<input autocomplete="off" id="'+id+'" '+(timed(e)?'placeholder="e.g. 1:05"':e.kind==='rep'?'inputmode="numeric"':'inputmode="decimal"')+' value="'+(n==null?'':fmt(e,n))+'"></label>';
+function read(e,id){
+ let s=$(id).value.trim();if(!s)return null;
+ if(timed(e)){if(!/^\d{1,5}:[0-5]\d$/.test(s))throw Error('Use minutes and two seconds digits for '+e.name+', such as 0:45.');let [m,b]=s.split(':').map(Number);if(!m&&!b)throw Error('Enter a time above zero.');return 60*m+b}
+ if(!(e.kind==='rep'?/^\d+$/:/^\d+(\.\d{1,3})?$/).test(s)||Number(s)>=1e7)throw Error('Check '+e.name+'. Enter a nonnegative '+(e.kind==='rep'?'whole number.':'number with up to three decimal places.'));
+ return Number(s);
+}
+function confirmAction(title,detail,fn){modal(title,'<p>'+esc(detail)+'</p>','Delete',fn,'<button type="button" id="cancel">Cancel</button>');$('cancel').onclick=()=>$('dialog').close()}
+function attempt(i){
+ let t=test(),r=t.rows[i],edit=!!r;
+ modal(edit?'Edit attempt':'Log attempt','<small>'+esc(t.name)+(active===0?' · Sample changes reset on reload.':'')+'</small><div class="grid"><label>Date<input type="date" required id="when" min="1900-01-01" max="'+today()+'" value="'+(r?.date||today())+'"></label><label>Type<select id="kind"><option>Practice</option><option>Test day</option></select></label></div>'+t.events.map((e,j)=>field(e,'v'+j,r?.values[j])).join('')+'<small>Leave skipped events blank. Use 0 for an actual zero count. Test day is a personal label, not a verified score.</small>','Save attempt',()=>{
+ const values=t.events.map((e,j)=>read(e,'v'+j));if(values.every(n=>n==null))throw Error('Enter at least one result.');
+ let row={date:$('when').value,type:$('kind').value,values};if(edit)t.rows[i]=row;else t.rows.push(row);
+ if(values[sel]==null)sel=values.findIndex(n=>n!=null);
+ if($('filter').value&&$('filter').value!==row.type)$('filter').value='';
+ save();
+ },edit?'<button type="button" class="quiet warn" id="remove">Delete attempt</button>':'');
+ $('kind').value=r?.type||$('filter').value||'Practice';if(edit)$('remove').onclick=()=>confirmAction('Delete attempt?','This removes your entry for '+date(r.date)+'.',()=>{t.rows.splice(i,1);save()})
+}
+$('goal').onclick=()=>{let e=eventNow();modal('Personal goal',field(e,'target',e.goal)+'<small>Leave blank to clear the goal. This changes the target across the chart and keeps your recorded results.</small>','Save goal',()=>{e.goal=read(e,'target');save()})};
+function selectTest(i){active=i;sel=0;$('filter').value='';save()}
+$('tests').onchange=()=>{active=+$('tests').value;sel=0;$('filter').value='';render()};
+$('filter').onchange=render;$('add').onclick=()=>attempt();
+$('new').onclick=()=>{
+ modal('Create a test','<small>Use a new test when distances, time limits or protocols change. Each test keeps a separate history.</small><label>Test name and version<input id="name" required maxlength="55" placeholder="e.g. Spring 2027 PT"></label><div id="events" class="fields"></div><div class="row"><button type="button" id="extra">＋ Add event</button><button class="quiet" type="button" id="less">Remove last</button></div><small>Include the distance, time limit or units in each name. You can set goals later.</small>','Create test',()=>{
+ let name=$('name').value.trim();if(!name||tests.some(t=>t.name.toLowerCase()===name.toLowerCase()))throw Error('Use a distinct test name.');
+ let events=[...$('events').children].map(f=>({name:f.querySelector('input').value.trim(),kind:f.querySelector('select').value,goal:null}));
+ if(events.some(e=>!e.name)||new Set(events.map(e=>e.name.toLowerCase())).size!==events.length)throw Error('Give each event a different name.');
+ tests.push({name,events,rows:[]});selectTest(tests.length-1);
+ });
+ let box=$('events'),check=()=>{$('extra').disabled=box.children.length>=8;$('less').disabled=box.children.length<2};
+ $('extra').onclick=()=>{let n=box.children.length+1;box.insertAdjacentHTML('beforeend','<fieldset><legend>Event '+n+'</legend><label>Event name<input maxlength="45" required placeholder="e.g. 1-mile run"></label><label>Measurement<select>'+Object.entries(kinds).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label></fieldset>');check()};
+ $('less').onclick=()=>{box.lastElementChild.remove();check()};$('extra').click()
+};
+$('data').onclick=()=>{
+ modal('My data','<p>This prototype saves your own tests in this browser when available. Anyone using the same browser profile may see them. Test with fictional data.</p><small>Backups contain plain text. Keep them private. Imports create a separate copy. A blank template shares only the test name, event names and measurement types. Review those names before sharing.</small><button type="button" id="template">Export blank test template</button><button type="button" id="export">Back up results for '+esc(test().name)+'</button><label>Import a template or backup<input type="file" id="file" accept=".json,application/json"></label>'+(active?'<button class="warn" type="button" id="del">Delete selected test</button>':''),'',null);
+ const download=(payload,prefix)=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));a.download=prefix+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+ $('export').onclick=()=>download(test(),'PT-Log-');
+ $('template').onclick=()=>download(blank(test()),'PT-Template-');
+ $('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{if(f.size>3000000)throw Error();let t=JSON.parse(await f.text());if(!valid(t))throw Error();t={...blank(t),events:t.events.map(({name,kind,goal})=>({name,kind,goal})),rows:t.rows.map(({date,type,values})=>({date,type,values}))};let name=t.name,n=1;while(tests.some(v=>v.name.toLowerCase()===t.name.toLowerCase()))t.name=name+' ('+(++n)+')';tests.push(t);selectTest(tests.length-1);$('dialog').close()}catch{$('error').textContent='Choose a valid PT Log JSON file up to 3 MB.'}};
+ if(active)$('del').onclick=()=>confirmAction('Delete this test?','All attempts for '+test().name+' will be removed from this browser.',()=>{tests.splice(active,1);selectTest(0)})
+};
+window.addEventListener('resize',plot);render();
+</script>
+</html>
