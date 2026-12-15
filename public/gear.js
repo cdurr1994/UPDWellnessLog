@@ -226,10 +226,35 @@ const shapes = {
     pad(134, 40, 12, 23) +
     pivot(103, 15),
 };
+const extraShape = {
+  ez:
+    frame("18 64h30l20-13 22 19 22-19 20 13h30") +
+    rim(31, 64, 16) +
+    rim(149, 64, 16),
+  stability:
+    pivot(90, 61, 43, wine) +
+    line("51 60q38 20 78 0M56 45q33 16 68 0M56 77q33 16 68 0", "#cf8990", 2),
+  foam: tilt(
+    cut(44, 44, 96, 33, 13, dark) +
+      line("56 51h70M56 61h70M56 71h70", steel, 2) +
+      pivot(57, 60, 11, steel),
+    -15,
+    90,
+    60,
+  ),
+  hack: shapes.legpress,
+  abductor: shapes.extension,
+  adductor: shapes.curl,
+  machine: shapes.press,
+  other:
+    frame("40 101h100M52 101V29h77v72") +
+    cut(77, 51, 30, 25, 5, wine) +
+    pivot(92, 63, 6, gray),
+};
 export function gear(id) {
   return (
     '<svg viewBox="0 0 180 120" aria-hidden="true" class="gear"><ellipse cx="90" cy="107" rx="62" ry="4" fill="#302628" opacity=".09"/>' +
-    shapes[id] +
+    (shapes[id] ?? extraShape[id] ?? shapes.body) +
     "</svg>"
   );
 }

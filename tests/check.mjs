@@ -11,6 +11,8 @@ import {
   volume,
   groups,
   rules,
+  findExercises,
+  muscleRegions,
 } from "../public/training.js";
 import { gear } from "../public/gear.js";
 assert.equal(new Set(movements.map((x) => x.key)).size, movements.length);
@@ -28,10 +30,38 @@ for (const m of machines) {
     );
     assert.equal(
       p.length,
-      m.items.filter((x) => f === "Full body" || x.group === f).length,
+      Math.min(
+        8,
+        m.items.filter((x) => x.builder && (f === "Full body" || x.group === f))
+          .length,
+      ),
     );
   }
 }
+assert(movements.length >= 459);
+assert(
+  movements.every(
+    (x) => x.steps.length && rules[x.mode] && /^[a-z0-9_-]+$/i.test(x.key),
+  ),
+);
+const coveredMuscles = muscleRegions.flatMap(([, names]) => names);
+assert(movements.every((x) => coveredMuscles.includes(x.muscle)));
+const curls = findExercises({
+  query: "curl",
+  equipment: "dumbbell",
+  muscles: ["Biceps"],
+});
+assert(
+  curls.length > 4 &&
+    curls.every((x) => x.id === "dumbbell" && x.muscle === "Biceps"),
+);
+assert.equal(move("curl").mode, "pair");
+assert.equal(move("walk").mode, "cardio");
+assert(
+  findExercises({ query: "BENCH press", muscles: ["Chest", "Triceps"] })
+    .length > 0,
+);
+assert.equal(findExercises({ query: "unlikely search word 5236" }).length, 0);
 assert.equal(volume(move("curl"), { n: 10, w: 20, u: "lb" }, "lb"), 400);
 assert.equal(volume(move("goblet"), { n: 10, w: 20, u: "lb" }, "lb"), 200);
 assert.equal(volume(move("dbrow"), { n: 8, w: 20, u: "lb" }, "lb"), 320);

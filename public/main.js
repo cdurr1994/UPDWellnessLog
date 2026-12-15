@@ -1,5 +1,5 @@
 import { icons } from "./icons.js";
-import { gear, duo } from "./gear.js";
+import { gear } from "./gear.js";
 import {
   machines,
   movements,
@@ -13,6 +13,8 @@ import {
   factor,
   rules,
   build,
+  findExercises,
+  muscleRegions,
 } from "./training.js";
 const $ = (q) => document.querySelector(q),
   I = (k) => icons[k] || "",
@@ -135,12 +137,22 @@ const B = (act, label, icon = "", cl = "btn", extra = "") =>
   head = (name, action = "") =>
     '<div class="line section"><h2>' + name + "</h2>" + action + "</div>";
 const tabs = [
-  ["home", "House", "Overview"],
-  ["builder", "Dumbbell", "Build"],
-  ["library", "LayoutGrid", "Equipment"],
-  ["progress", "ChartNoAxesCombined", "Progress"],
-  ["usage", "Users", "Participation"],
+  ["home", "House", "Home"],
+  ["train", "Dumbbell", "Workout"],
+  ["profile", "Profile", "Profile"],
 ];
+const destinations = {
+  home: "home",
+  train: "train",
+  builder: "train",
+  library: "train",
+  catalog: "train",
+  workout: "train",
+  preview: "train",
+  profile: "profile",
+  progress: "profile",
+  usage: "profile",
+};
 let page = "home",
   chosen = [],
   filter = "All",
@@ -152,6 +164,19 @@ let page = "home",
   progressKey = "",
   metric = "best",
   update = null;
+const browsing = { query: "", equipment: "", muscles: [], limit: 30 };
+const pickerFilters = { query: "", equipment: "", muscles: [], limit: 30 };
+function setTheme(value) {
+  document.documentElement.dataset.theme = value;
+  try {
+    localStorage.setItem("upd-theme", value);
+  } catch {}
+}
+try {
+  setTheme(localStorage.getItem("upd-theme") || "system");
+} catch {
+  setTheme("system");
+}
 const logs = () =>
     state.logs.slice().sort((a, b) => b.date.localeCompare(a.date)),
   options = (list, value) =>
@@ -168,7 +193,7 @@ const logs = () =>
       )
       .join("");
 $("#root").innerHTML =
-  '<header><div class="wrap top"><button class="brand" data-a="home"><img src="./mark.svg" width="39" height="39" alt="">UPD Wellness Log</button><nav></nav><div class="flex"><button class="unit" data-a="units"></button>' +
+  '<header><div class="wrap top"><button class="brand" data-a="home"><img src="./brand/shield.webp" width="58" height="58" alt=""><span>UPD Wellness Log</span></button><nav aria-label="Main"></nav><div class="flex"><button class="unit" data-a="units"></button>' +
   only("settings", "Settings", "Settings") +
   '</div></div></header><div id="warning" role="status"></div><main class="wrap"></main><dialog><div class="line"><h2 id="dt"></h2>' +
   only("close", "X", "Close") +
@@ -206,15 +231,17 @@ function render() {
         p,
         label,
         ic,
-        page === p || (p === "builder" && ["workout", "preview"].includes(page))
-          ? "tab active"
-          : "tab",
+        destinations[page] === p ? "tab active" : "tab",
+        destinations[page] === p ? 'aria-current="page"' : "",
       ),
     )
     .join("");
   $(".unit").innerHTML = unit() + " " + I("ChevronRight");
   $("main").innerHTML = {
     home,
+    train,
+    profile,
+    catalog: catalogPage,
     builder: picker,
     library: picker,
     preview: planView,
@@ -245,19 +272,18 @@ function home() {
     dates = new Set(state.logs.map((l) => l.date)),
     total = week.filter((d) => dates.has(d)).length;
   return (
-    '<div class="line title"><h1>Overview</h1><span class="date">' +
-    I("CalendarDays") +
+    '<div class="line title"><div><p class="date">' +
     now.toLocaleDateString("en-US", {
       weekday: "long",
       month: "long",
       day: "numeric",
     }) +
-    "</span></div>" +
-    `<section class="intro"><article class="hero"><svg class="weights" viewBox="0 0 475 270" aria-hidden="true"><defs><filter id="shadow" x="-30%" width="160%" y="-40%" height="190%"><feDropShadow dx="0" dy="13" stdDeviation="7" flood-color="#190510" flood-opacity=".5"/></filter></defs><g filter="url(#shadow)">${duo}</g></svg><div class="heroText"><div class="over">${I("Dumbbell")} ${state.draft ? "Workout in progress" : "Workout builder"}</div><h2>${state.draft ? E(state.draft.name) : "Train with what<br>you have."}</h2>${B(state.draft ? "resume" : "builder", state.draft ? "Resume workout" : "Build workout", "", "cream")}</div></article>
+    "</p><h1>Home</h1></div></div>" +
+    `<section class="intro"><article class="hero"><div class="heroText"><p class="over">${state.draft ? "WORKOUT IN PROGRESS" : "YOUR NEXT SESSION"}</p><h2>${state.draft ? E(state.draft.name) : "Build a workout"}</h2><p>Choose the equipment you have on hand.</p>${B(state.draft ? "resume" : "builder", state.draft ? "Resume workout" : "Choose equipment", "", "cream")}</div></article>
  <article class="panel weekly"><div class="line"><h2>This week</h2>${only("goal", "Pencil", "Edit weekly goal")}</div><div class="big">${total} <span>/ ${state.goal} days</span></div><div class="week">${week.map((d, i) => '<div class="' + (dates.has(d) ? "done " : "") + (d === day() ? "today" : "") + '"><span>' + "MTWTFSS"[i] + "</span><b>" + (dates.has(d) ? I("Check") : at(d).getDate()) + "</b></div>").join("")}</div>${B(state.draft ? "resume" : "quick", state.draft ? "Continue logging" : "Log workout", state.draft ? "Play" : "Plus", "primary wide")}</article></section>` +
     head(
       "Explore equipment",
-      B("library", "View all 24", "ArrowUpRight", "link"),
+      B("library", "View equipment", "LayoutGrid", "link"),
     ) +
     '<div class="tiles featured">' +
     machines
@@ -276,22 +302,113 @@ function home() {
         "<div><b>Your log starts here</b><p>Log your first session to see how your lifts and times change.</p></div>" +
         B("quick", "Log a workout", "Plus") +
         "</div>") +
+    '<div class="foot">' +
+    B("progress", "My progress", "TrendingUp", "link") +
+    B("guide", "Logging guide", "BookOpen", "link") +
+    "</div>"
+  );
+}
+function destination(action, icon, name, description) {
+  return B(
+    action,
+    '<span class="grow"><b>' +
+      name +
+      "</b><small>" +
+      description +
+      "</small></span>" +
+      I("ChevronRight"),
+    icon,
+    "entry destination",
+  );
+}
+function train() {
+  return (
+    title(
+      "Workout",
+      "",
+      B(
+        state.draft ? "resume" : "quick",
+        state.draft ? "Resume workout" : "Log workout",
+        state.draft ? "Play" : "Plus",
+        "primary",
+      ),
+    ) +
+    '<section class="panel hub">' +
+    destination(
+      "builder",
+      "Dumbbell",
+      "Workout builder",
+      "Choose equipment and a training focus",
+    ) +
+    destination(
+      "catalog",
+      "BookOpen",
+      "Exercises",
+      qty(movements.length, "exercise") + " · search and filter",
+    ) +
+    destination(
+      "library",
+      "LayoutGrid",
+      "Equipment guide",
+      "Identify machines by illustration and function",
+    ) +
+    "</section>" +
+    head("Saved routines") +
     (state.plans.length
-      ? head("Saved workouts") +
+      ? '<section class="panel hub">' +
         state.plans
           .map(
             (p, i) =>
               '<div class="entry">' +
-              B("plan:" + i, E(p.name), "BookOpen", "link") +
-              only("removePlan:" + i, "Trash2", "Remove saved plan") +
+              B("plan:" + i, E(p.name), "Play", "link grow") +
+              only("removePlan:" + i, "Trash2", "Remove saved routine") +
               "</div>",
           )
-          .join("")
-      : "") +
-    '<div class="foot">' +
-    B("guide", "Logging guide", "BookOpen", "link") +
-    B("settings", "Install & back up", "Smartphone", "link") +
-    "</div>"
+          .join("") +
+        "</section>"
+      : '<p class="caption">Save a workout from the builder to use it again.</p>')
+  );
+}
+function profile() {
+  const sets = state.logs.reduce(
+    (sum, log) => sum + log.items.reduce((n, x) => n + x.sets.length, 0),
+    0,
+  );
+  return (
+    title("Profile", "Your workout history is stored on this device.") +
+    '<div class="panel">' +
+    stats([
+      ["Workouts", state.logs.length],
+      ["Training days", new Set(state.logs.map((x) => x.date)).size],
+      ["Sets logged", sets],
+      ["Weight unit", unit()],
+    ]) +
+    "</div>" +
+    '<section class="panel hub">' +
+    destination(
+      "progress",
+      "ChartNoAxesCombined",
+      "My progress",
+      "Results, trends and workout history",
+    ) +
+    '<a class="entry destination" href="./pt.html">' +
+    I("Trophy") +
+    '<span class="grow"><b>PT test log</b><small>Practice results and test-day history</small></span>' +
+    I("ChevronRight") +
+    "</a>" +
+    destination(
+      "usage",
+      "Users",
+      "Participation",
+      "Opt in and view adoption totals",
+    ) +
+    destination(
+      "settings",
+      "Settings",
+      "Settings",
+      "Theme, units, installation and backups",
+    ) +
+    "</section>"
   );
 }
 function tile(m, select) {
@@ -394,9 +511,8 @@ function details(key) {
     m.name,
     '<div class="visual">' +
       gear(m.id) +
-      "</div><p>" +
-      m.how +
-      "</p>" +
+      "</div>" +
+      exerciseSteps(m) +
       hint(m) +
       B(
         "add:" + key,
@@ -404,12 +520,7 @@ function details(key) {
         "Plus",
         "primary wide",
       ) +
-      B(
-        "machine:" + m.id,
-        "All " + E(machine(m.id).name.toLowerCase()) + " movements",
-        "BookOpen",
-        "link wide",
-      ),
+      B("catalog", "Back to exercises", "BookOpen", "link wide"),
   );
 }
 function equip(k) {
@@ -424,6 +535,7 @@ function equip(k) {
       E(m.action) +
       "</p>" +
       m.items
+        .slice(0, 8)
         .map(
           (x) =>
             '<div class="entry">' +
@@ -432,6 +544,14 @@ function equip(k) {
             "</div>",
         )
         .join("") +
+      (m.items.length > 8
+        ? B(
+            "catalogGear:" + k,
+            "See all " + m.items.length + " movements",
+            "BookOpen",
+            "btn wide",
+          )
+        : "") +
       B(
         "choose:" + k,
         chosen.includes(k) ? "Open builder" : "Use in builder",
@@ -470,7 +590,7 @@ function planView() {
           '<div class="entry">' +
           gear(x.id) +
           '<div class="grow"><b>' +
-          x.name +
+          E(x.name) +
           "</b><p>" +
           targets(x) +
           " · " +
@@ -552,34 +672,152 @@ function add(k) {
   go("workout");
   $("#m-" + k)?.scrollIntoView({ block: "center" });
 }
-function choices(t = "") {
+function exerciseSteps(exercise) {
   return (
-    movements
-      .filter((x) =>
-        (x.name + " " + machine(x.id).name + " " + machine(x.id).action)
-          .toLowerCase()
-          .includes(t.toLowerCase().trim()),
+    '<p class="caption">' +
+    E(exercise.muscle) +
+    " · " +
+    E(machine(exercise.id).name) +
+    (exercise.level ? " · " + E(exercise.level) : "") +
+    '</p><ol class="steps">' +
+    exercise.steps.map((step) => "<li>" + E(step) + "</li>").join("") +
+    "</ol>"
+  );
+}
+function catalogPage() {
+  return (
+    title("Exercises", "", B("train", "Workout", "ChevronLeft")) +
+    catalogControls(browsing, "browse")
+  );
+}
+function catalogControls(filters, scope) {
+  const list = findExercises(filters);
+  const field = ' id="' + scope;
+  return (
+    '<section class="catalog" data-scope="' +
+    scope +
+    '"><div class="catalog-tools"><label class="search">' +
+    I("Search") +
+    "<input" +
+    field +
+    'Query" class="catalog-query" type="search" placeholder="Search exercises" aria-label="Search exercises" value="' +
+    E(filters.query) +
+    '"></label>' +
+    '<div class="catalog-filter"><label>Equipment<select' +
+    field +
+    'Gear" class="catalog-gear">' +
+    options(
+      [
+        ["", "All equipment"],
+        ...machines
+          .slice()
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map((m) => [m.id, m.name]),
+      ],
+      filters.equipment,
+    ) +
+    '</select></label><details class="muscles"><summary>' +
+    I("SlidersHorizontal") +
+    '<span class="muscle-summary">' +
+    muscleLabel(filters) +
+    '</span></summary><div class="muscle-options">' +
+    muscleRegions
+      .map(
+        ([region, names]) =>
+          "<fieldset><legend>" +
+          region +
+          "</legend><div>" +
+          names
+            .map(
+              (name) =>
+                '<label><input type="checkbox" class="muscle-check" value="' +
+                E(name) +
+                '" ' +
+                (filters.muscles.includes(name) ? "checked" : "") +
+                "><span>" +
+                E(name) +
+                "</span></label>",
+            )
+            .join("") +
+          "</div></fieldset>",
       )
+      .join("") +
+    B("clearMuscles", "Clear muscles", "X", "link") +
+    "</div></details></div></div>" +
+    '<div class="caption result-count" role="status">' +
+    qty(list.length, "result") +
+    "</div>" +
+    '<div class="catalog-results">' +
+    exerciseResults(list, filters.limit, scope) +
+    "</div></section>"
+  );
+}
+function muscleLabel(filters) {
+  return filters.muscles.length === 0
+    ? "All muscles"
+    : filters.muscles.length === 1
+      ? E(filters.muscles[0])
+      : filters.muscles.length + " muscle groups";
+}
+function exerciseResults(list, limit, scope) {
+  if (!list.length)
+    return (
+      '<div class="empty"><p>No exercises match these filters.</p>' +
+      B("clearExercises", "Clear filters", "X") +
+      "</div>"
+    );
+  return (
+    list
+      .slice(0, limit)
       .map(
         (x) =>
-          '<div class="entry mini">' +
+          '<div class="entry catalog-entry">' +
           gear(x.id) +
-          B("add:" + x.key, x.name, "", "link grow") +
-          only("help:" + x.key, "Info", "Instructions") +
+          B(
+            (scope === "pick" ? "add:" : "detail:") + x.key,
+            "<span><b>" +
+              E(x.name) +
+              "</b><small>" +
+              E(x.muscle) +
+              " · " +
+              E(machine(x.id).name) +
+              "</small></span>",
+            "",
+            "link grow",
+          ) +
+          only(
+            (scope === "pick" ? "help:" : "detail:") + x.key,
+            scope === "pick" ? "Info" : "ChevronRight",
+            "About " + x.name,
+          ) +
           "</div>",
       )
-      .join("") || "<p>No matching movements.</p>"
+      .join("") +
+    (list.length > limit
+      ? B("moreExercises", "Show more exercises", "Plus", "btn wide")
+      : "")
+  );
+}
+function updateCatalog(el, reset = true) {
+  const filters = el.dataset.scope === "pick" ? pickerFilters : browsing;
+  if (reset) filters.limit = 30;
+  el.querySelector(".muscle-summary").innerHTML = muscleLabel(filters);
+  const list = findExercises(filters);
+  el.querySelector(".result-count").textContent = qty(list.length, "result");
+  el.querySelector(".catalog-results").innerHTML = exerciseResults(
+    list,
+    filters.limit,
+    el.dataset.scope,
   );
 }
 function chooser() {
-  modal(
-    "Add exercise",
-    '<label class="search">' +
-      I("Search") +
-      '<input type="search" id="find" aria-label="Find exercise" placeholder="Search by name or equipment"></label><div id="choices">' +
-      choices() +
-      "</div>",
-  );
+  Object.assign(pickerFilters, {
+    query: "",
+    equipment: "",
+    muscles: [],
+    limit: 30,
+  });
+  modal("Add exercise", catalogControls(pickerFilters, "pick"));
 }
 const desc = (m, v) =>
   timed(m)
@@ -638,15 +876,18 @@ function workoutView() {
           '" class="panel"><div class="entry">' +
           gear(m.id) +
           '<div class="grow"><h3>' +
-          m.name +
+          E(m.name) +
           "</h3><small>" +
           targets(m) +
           " suggested</small></div>" +
           only("help:" + m.key, "CircleHelp", "Instructions") +
           only("delMove:" + i, "X", "Remove exercise") +
           "</div><p>" +
-          m.how +
+          E(m.how) +
           "</p>" +
+          (m.steps.length > 1
+            ? B("help:" + m.key, "Read instructions", "BookOpen", "link")
+            : "") +
           hint(m) +
           (prev
             ? '<p class="prev">Previous · ' +
@@ -972,7 +1213,7 @@ function progress() {
     "</span></div>" +
     hint(m) +
     "<details><summary>All " +
-    m.name +
+    E(m.name) +
     " results</summary>" +
     records
       .slice()
@@ -1227,11 +1468,20 @@ function settings() {
       B("units", "Units · " + unit(), "Scale") +
       B("goal", "Goal · " + state.goal + " days", "Target") +
       B("guide", "Logging guide", "BookOpen") +
-      "</div><h3>Install on your phone</h3><p>On iPhone, open in Safari and choose Share → Add to Home Screen. On Android, open the browser menu and choose Install app or Add to Home screen. Open it online once before using it offline.</p><h3>Local workout data</h3><p>Logs and routines stay in this browser. Clearing site data, using another browser or changing phones can lose them. Keep your backup private. PT tests have separate backups in the PT log.</p>" +
+      '</div><label>Appearance<select id="theme">' +
+      options(
+        [
+          ["system", "Use device setting"],
+          ["light", "Light"],
+          ["dark", "Dark"],
+        ],
+        document.documentElement.dataset.theme,
+      ) +
+      "</select></label><h3>Install on your phone</h3><p>On iPhone, open in Safari and choose Share → Add to Home Screen. On Android, open the browser menu and choose Install app or Add to Home screen. Open it online once before using it offline.</p><h3>Local workout data</h3><p>Logs and routines stay in this browser. Clearing site data, using another browser or changing phones can lose them. Keep your backup private. PT tests have separate backups in the PT log.</p>" +
       B("backup", "Save workout backup", "Download", "btn wide") +
       '<label>Restore workout backup<input type="file" id="restore" accept=".json,application/json"></label><p id="issue" role="alert"></p>' +
       B("erase", "Clear workouts & routines", "Trash2", "link") +
-      "<h3>About</h3><p>UPD Wellness Log 1.0 · Independent pilot. No automatic health imports. Participation reporting is optional. Use a personal device and protect it with a passcode.</p>" +
+      "<h3>About</h3><p>UPD Wellness Log 1.1 · Independent pilot. No automatic health imports. Participation reporting is optional. Use a personal device and protect it with a passcode.</p>" +
       B("usage", "Participation settings", "Users", "link") +
       '<p id="offline"></p>' +
       B("check", "Check for updates", "RefreshCw", "btn"),
@@ -1278,7 +1528,12 @@ document.addEventListener("input", (ev) => {
     term = t.value;
     $("#tiles").innerHTML = results();
   }
-  if (t.id === "find") $("#choices").innerHTML = choices(t.value);
+  if (t.classList.contains("catalog-query")) {
+    const catalog = t.closest(".catalog");
+    (catalog.dataset.scope === "pick" ? pickerFilters : browsing).query =
+      t.value;
+    updateCatalog(catalog);
+  }
   if (t.id === "convert") calc();
   if (t.id === "workname") {
     state.draft.name = t.value;
@@ -1290,7 +1545,19 @@ document.addEventListener("input", (ev) => {
   }
 });
 document.addEventListener("change", async (ev) => {
-  const { id, value, files } = ev.target;
+  const target = ev.target;
+  const { id, value, files } = target;
+  if (target.matches(".catalog-gear,.muscle-check")) {
+    const catalog = target.closest(".catalog");
+    const filters = catalog.dataset.scope === "pick" ? pickerFilters : browsing;
+    if (target.matches(".catalog-gear")) filters.equipment = value;
+    else
+      filters.muscles = [
+        ...catalog.querySelectorAll(".muscle-check:checked"),
+      ].map((input) => input.value);
+    updateCatalog(catalog);
+  }
+  if (id === "theme") setTheme(value);
   if (id === "focus") focus = value;
   if (id === "amount") amount = +value;
   if (id === "metricMove") {
@@ -1338,6 +1605,48 @@ document.addEventListener("click", (ev) => {
     l = state.logs.find((x) => x.id === k);
   if (tabs.some((t) => t[0] === action)) return go(action);
   switch (action) {
+    case "catalogGear":
+      Object.assign(browsing, {
+        query: "",
+        equipment: k,
+        muscles: [],
+        limit: 30,
+      });
+      go("catalog");
+      break;
+    case "catalog":
+    case "library":
+    case "builder":
+    case "progress":
+    case "usage":
+      go(action);
+      break;
+    case "moreExercises":
+    case "clearMuscles":
+    case "clearExercises": {
+      const catalog = el.closest(".catalog");
+      const filters =
+        catalog.dataset.scope === "pick" ? pickerFilters : browsing;
+      if (action === "moreExercises") {
+        const firstNew = filters.limit;
+        filters.limit += 30;
+        updateCatalog(catalog, false);
+        catalog.querySelectorAll(".catalog-entry .link")[firstNew]?.focus();
+      } else {
+        filters.muscles = [];
+        catalog
+          .querySelectorAll(".muscle-check")
+          .forEach((x) => (x.checked = false));
+        if (action === "clearExercises") {
+          filters.query = "";
+          filters.equipment = "";
+          catalog.querySelector(".catalog-query").value = "";
+          catalog.querySelector(".catalog-gear").value = "";
+        }
+        updateCatalog(catalog);
+      }
+      break;
+    }
     case "copyTag": {
       const text = $("#tagUrl");
       const manual = () => {
@@ -1408,10 +1717,18 @@ document.addEventListener("click", (ev) => {
         m.name,
         '<div class="visual">' +
           gear(m.id) +
-          "</div><p>" +
-          m.how +
-          "</p>" +
+          "</div>" +
+          exerciseSteps(m) +
           hint(m) +
+          (state.draft
+            ? B("add:" + k, "Add exercise", "Plus", "primary wide") +
+              B(
+                "chooser",
+                "Back to exercise picker",
+                "ChevronLeft",
+                "link wide",
+              )
+            : "") +
           B("guide", "Logging guide", "BookOpen", "link"),
       );
       break;

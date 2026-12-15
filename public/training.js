@@ -1,8 +1,20 @@
+import part1 from "./exercise-data-1.js";
+import part2 from "./exercise-data-2.js";
+import part3 from "./exercise-data-3.js";
+import part4 from "./exercise-data-4.js";
+import part5 from "./exercise-data-5.js";
+import part6 from "./exercise-data-6.js";
+import part7 from "./exercise-data-7.js";
+import part8 from "./exercise-data-8.js";
 // Stable movement keys keep histories separate even when display names change.
 export const rules = {
+  external: [
+    "Total external load",
+    "Add the weight you lift across both hands. For two 20 lb dumbbells, enter 40 lb for this exercise. For one 20 lb weight, enter 20 lb. Count one rep for each complete movement and use the same convention every session.",
+  ],
   pair: [
     "Weight per hand",
-    "Enter the weight of ONE dumbbell. Lifting two 20 lb dumbbells together counts as one rep at 20 lb per hand, 40 lb combined. Volume counts both.",
+    "Enter the weight of ONE dumbbell or kettlebell. Lifting two 20 lb weights together counts as one rep at 20 lb per hand, 40 lb combined. Volume counts both.",
   ],
   single: [
     "Total weight",
@@ -532,23 +544,222 @@ const rows = [
     ],
   ],
 ];
-export const machines = rows.map(([id, name, look, action, list]) => ({
-  id,
-  name,
-  look,
-  action,
-  items: list.map(([key, name, group, mode, how]) => ({
-    key,
-    name,
-    group,
-    mode,
-    how,
+const originalMuscles = {
+  curl: "Biceps",
+  dbpress: "Shoulders",
+  goblet: "Quadriceps",
+  dbrow: "Lats",
+  dbfloor: "Chest",
+  dbdead: "Hamstrings",
+  pushdown: "Triceps",
+  facepull: "Shoulders",
+  cabcur: "Biceps",
+  legpress: "Quadriceps",
+  walk: "Cardio",
+  run: "Cardio",
+  kbsquat: "Quadriceps",
+  kbdead: "Hamstrings",
+  kbrow: "Lats",
+  squat: "Quadriceps",
+  push: "Chest",
+  plank: "Abdominals",
+  bridge: "Glutes",
+  deadbug: "Abdominals",
+  outside: "Cardio",
+  barrow: "Upper back",
+  barcurl: "Biceps",
+  barrdl: "Hamstrings",
+  incline: "Chest",
+  benchleg: "Quadriceps",
+  lat: "Lats",
+  press: "Chest",
+  row: "Upper back",
+  extend: "Quadriceps",
+  legcurl: "Hamstrings",
+  bike: "Cardio",
+  rower: "Cardio",
+  ellip: "Cardio",
+  stair: "Cardio",
+  rack: "Quadriceps",
+  smith: "Quadriceps",
+  band: "Upper back",
+  pullup: "Lats",
+  raise: "Abdominals",
+  ball: "Abdominals",
+  shoulder: "Shoulders",
+  fly: "Chest",
+};
+const extraGear = [
+  [
+    "machine",
+    "Other gym machine",
+    "Frame and resistance mechanism",
+    "Follow the instructions on the machine",
+  ],
+  [
+    "ez",
+    "EZ curl bar",
+    "Short bar with angled grips",
+    "Curl or extend with a bent bar",
+  ],
+  [
+    "stability",
+    "Stability ball",
+    "Large inflatable ball",
+    "Balance, brace or roll against a ball",
+  ],
+  ["foam", "Foam roller", "Padded cylinder", "Roll against a muscle"],
+  [
+    "hack",
+    "Hack squat",
+    "Angled sled with shoulder pads",
+    "Squat against a guided carriage",
+  ],
+  [
+    "abductor",
+    "Hip abduction machine",
+    "Seated pads outside the knees",
+    "Press the legs outward",
+  ],
+  [
+    "adductor",
+    "Hip adduction machine",
+    "Seated pads inside the knees",
+    "Bring the legs together",
+  ],
+  [
+    "other",
+    "Other equipment",
+    "Varies by exercise",
+    "Check the setup in the exercise instructions",
+  ],
+];
+const extras = [part1, part2, part3, part4, part5, part6, part7, part8]
+  .flat()
+  .map(
+    ([
+      key,
+      name,
+      id,
+      muscle,
+      group,
+      mode,
+      level,
+      category,
+      steps,
+      builder,
+    ]) => ({
+      key,
+      name,
+      id,
+      muscle,
+      group,
+      mode,
+      level,
+      category,
+      steps,
+      how: steps[0],
+      builder,
+    }),
+  );
+const byEquipment = Map.groupBy
+  ? Map.groupBy(extras, (exercise) => exercise.id)
+  : extras.reduce((index, exercise) => {
+      if (!index.has(exercise.id)) index.set(exercise.id, []);
+      index.get(exercise.id).push(exercise);
+      return index;
+    }, new Map());
+export const machines = [...rows, ...extraGear].map(
+  ([id, name, look, action, list = []]) => ({
     id,
-  })),
-}));
+    name,
+    look,
+    action,
+    items: [
+      ...list.map(([key, name, group, mode, how]) => ({
+        key,
+        name,
+        group,
+        mode,
+        how,
+        id,
+        muscle: originalMuscles[key],
+        steps: [how],
+        builder: true,
+      })),
+      ...(byEquipment.get(id) || []),
+    ],
+  }),
+);
 export const movements = machines.flatMap((m) => m.items);
-export const move = (key) => movements.find((x) => x.key === key);
+const movementByKey = new Map(movements.map((x) => [x.key, x]));
+export const move = (key) => movementByKey.get(key);
 export const machine = (id) => machines.find((m) => m.id === id);
+export const muscleRegions = [
+  [
+    "Upper body",
+    [
+      "Biceps",
+      "Chest",
+      "Forearms",
+      "Lats",
+      "Lower back",
+      "Neck",
+      "Shoulders",
+      "Traps",
+      "Triceps",
+      "Upper back",
+    ],
+  ],
+  ["Core", ["Abdominals"]],
+  [
+    "Lower body",
+    ["Abductors", "Adductors", "Calves", "Glutes", "Hamstrings", "Quadriceps"],
+  ],
+  ["Whole body and cardio", ["Full body", "Cardio", "Other"]],
+];
+const collator = new Intl.Collator("en", {
+  sensitivity: "base",
+  numeric: true,
+});
+const alphabetic = movements
+  .slice()
+  .sort((a, b) => collator.compare(a.name, b.name));
+const searchWords = (text) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+const searchIndex = new Map(
+  movements.map((x) => [
+    x.key,
+    searchWords(
+      [
+        x.name,
+        x.muscle,
+        machine(x.id).name,
+        x.category,
+        ...(x.name.toLowerCase().includes("press") &&
+        x.name.toLowerCase().includes("bench")
+          ? ["bench press"]
+          : []),
+      ].join(" "),
+    ),
+  ]),
+);
+export function findExercises({
+  query = "",
+  equipment = "",
+  muscles = [],
+} = {}) {
+  const words = searchWords(query).split(" ").filter(Boolean);
+  return alphabetic.filter(
+    (x) =>
+      (!equipment || x.id === equipment) &&
+      (!muscles.length || muscles.includes(x.muscle)) &&
+      words.every((word) => searchIndex.get(x.key).includes(word)),
+  );
+}
 export const timed = (m) => ["cardio", "hold"].includes(m.mode);
 export const weighted = (m) => !timed(m) && m.mode !== "reps";
 export const factor = (m) => (["pair", "side"].includes(m.mode) ? 2 : 1);
@@ -559,7 +770,10 @@ export const volume = (m, set, u) =>
 export const groups = ["Push", "Pull", "Legs", "Core", "Cardio"];
 export function build(ids, focus, count, variation = 0) {
   const available = movements.filter(
-    (m) => ids.includes(m.id) && (focus === "Full body" || focus === m.group),
+    (m) =>
+      m.builder &&
+      ids.includes(m.id) &&
+      (focus === "Full body" || focus === m.group),
   );
   const order =
     focus === "Full body"

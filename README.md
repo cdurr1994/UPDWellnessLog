@@ -2,6 +2,12 @@
 
 Wellness logger for personnel. An independent first pilot for optional personal use across roles. No official affiliation or endorsement is implied.
 
+## Version 1.1
+
+Home shows weekly activity and recent sessions. Workout contains the equipment builder, an alphabetized 810-exercise library, and saved routines. Profile contains progress, PT tests, participation and settings. Search combines equipment and one or more primary muscle groups. The same filters are available when adding an exercise to a workout.
+
+The expanded exercise text and metadata use the open [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) catalog. The existing exercise keys and workout records carry forward. The automatic builder uses a smaller set of movements with known equipment needs. The supplied shield, square icon and hills use the v1.1 brand kit. Oswald is bundled with its license. Appearance follows the device and can be changed in Settings.
+
 ## First session
 
 1. Open the app over HTTPS in Safari or Chrome. In Settings, look for the offline copy status. Use Add to Home Screen or Install app. Open the installed copy online before starting your first workout.
